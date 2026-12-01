@@ -128,3 +128,25 @@ func TestGetLandmark_NotFound(t *testing.T) {
 		t.Errorf("expected nil for non-existent landmark, got ID=%d", lv.Landmark.ID)
 	}
 }
+
+func TestBootstrap_Idempotent(t *testing.T) {
+	s, err := Open(":memory:")
+	if err != nil {
+		t.Fatalf("failed to open test db: %v", err)
+	}
+	t.Cleanup(func() { s.Close() })
+
+	for i := 0; i < 2; i++ {
+		if err := s.Bootstrap(); err != nil {
+			t.Fatalf("Bootstrap run %d returned error: %v", i+1, err)
+		}
+	}
+
+	landmarks, err := s.ListLandmarks("en")
+	if err != nil {
+		t.Fatalf("ListLandmarks returned error: %v", err)
+	}
+	if len(landmarks) != 8 {
+		t.Fatalf("expected 8 landmarks, got %d", len(landmarks))
+	}
+}

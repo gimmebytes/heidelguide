@@ -1,4 +1,4 @@
-.PHONY: run dev build test test-visual deps clean docker lint deploy
+.PHONY: run dev build test test-visual deps clean docker lint deploy docs docs-check
 
 # Application
 APP_NAME := heidelguide
@@ -71,3 +71,11 @@ deploy: docker
 deploy-scw:
 	docker buildx build --platform=linux/amd64 -t $(SCW_REGISTRY)/$(APP_NAME):latest --push .
 	scw container container redeploy container-id=$(SCW_CONTAINER_ID)
+
+## docs: Regenerate the generated sections in README.md and docs/*.md
+docs:
+	go run ./cmd/docgen
+
+## docs-check: Fail if generated docs are stale or docs reference missing files or symbols
+docs-check:
+	go run ./cmd/docgen -check

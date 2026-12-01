@@ -8,7 +8,7 @@ import (
 	"github.com/heidelguide/heidelguide/internal/model"
 )
 
-// SubmitRating handles POST /api/landmarks/{id}/rating.
+// SubmitRating handles POST /landmarks/{id}/rating.
 func (h *Handler) SubmitRating(w http.ResponseWriter, r *http.Request) {
 	idStr := chi.URLParam(r, "id")
 	id, err := strconv.ParseInt(idStr, 10, 64)

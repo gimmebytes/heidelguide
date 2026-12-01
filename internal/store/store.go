@@ -49,6 +49,27 @@ func (s *Store) Migrate() error {
 	return nil
 }
 
+// Bootstrap prepares the database for use: it runs the migrations, seeds the
+// landmarks and categories, and assigns the default categories. Every step is
+// idempotent, so Bootstrap is safe to call on each start.
+func (s *Store) Bootstrap() error {
+	steps := []struct {
+		name string
+		run  func() error
+	}{
+		{"migrate", s.Migrate},
+		{"seed landmarks", s.Seed},
+		{"seed categories", s.SeedCategories},
+		{"assign default categories", s.AssignDefaultCategories},
+	}
+	for _, step := range steps {
+		if err := step.run(); err != nil {
+			return fmt.Errorf("%s: %w", step.name, err)
+		}
+	}
+	return nil
+}
+
 // isDuplicateColumnError checks if the error is a SQLite "duplicate column name" error.
 func isDuplicateColumnError(err error) bool {
 	return err != nil && strings.Contains(err.Error(), "duplicate column name")

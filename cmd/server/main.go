@@ -30,33 +30,12 @@ func main() {
 	defer s.Close()
 	slog.Info("database opened", "path", "heidelberg.db")
 
-	// Run migrations.
-	if err := s.Migrate(); err != nil {
-		slog.Error("failed to run migrations", "error", err)
+	// Run migrations and seed data.
+	if err := s.Bootstrap(); err != nil {
+		slog.Error("failed to bootstrap database", "error", err)
 		os.Exit(1)
 	}
-	slog.Info("migrations complete")
-
-	// Seed data.
-	if err := s.Seed(); err != nil {
-		slog.Error("failed to seed data", "error", err)
-		os.Exit(1)
-	}
-	slog.Info("seed data ready")
-
-	// Seed categories.
-	if err := s.SeedCategories(); err != nil {
-		slog.Error("failed to seed categories", "error", err)
-		os.Exit(1)
-	}
-	slog.Info("category seed data ready")
-
-	// Assign default categories to landmarks.
-	if err := s.AssignDefaultCategories(); err != nil {
-		slog.Error("failed to assign default categories", "error", err)
-		os.Exit(1)
-	}
-	slog.Info("default categories assigned")
+	slog.Info("database ready")
 
 	// Define template functions.
 	funcMap := template.FuncMap{
@@ -103,14 +82,9 @@ func main() {
 	// Wire request logging middleware.
 	r.Use(middleware.RequestLogger)
 
-	r.Get("/", h.Landing)
-	r.Get("/landmarks/{id}", h.Detail)
-	r.Post("/landmarks/{id}/rating", h.SubmitRating)
-	r.Post("/language", h.SwitchLanguage)
-
-	// Serve static files.
-	fileServer := http.FileServer(http.Dir("static"))
-	r.Get("/static/*", http.StripPrefix("/static", fileServer).ServeHTTP)
+	for _, rt := range h.Routes() {
+		r.Method(rt.Method, rt.Pattern, rt.Handler)
+	}
 
 	// Determine port.
 	port := os.Getenv("PORT")

@@ -221,7 +221,7 @@ func handlerName(fn any) string {
 func routesSection() string {
 	// Routes only takes method values; no handler is called, so nil
 	// dependencies are fine.
-	h := handler.New(nil, nil, nil)
+	h := handler.New(nil, nil, nil, nil)
 	var rows [][]string
 	for _, rt := range h.Routes() {
 		rows = append(rows, []string{code(rt.Method), code(cell(rt.Pattern)), handlerName(rt.Handler), cell(rt.Description)})

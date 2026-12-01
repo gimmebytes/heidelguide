@@ -7,8 +7,8 @@ tmp_dir = "tmp"
 [build]
   cmd = "go build -o ./tmp/main ./cmd/server"
   entrypoint = "./tmp/main"
-  include_ext = ["go", "html", "css", "js"]
-  include_dir = ["cmd", "internal", "templates", "static"]
+  include_ext = ["go", "html", "css", "js", "md"]
+  include_dir = ["cmd", "internal", "templates", "static", "docs"]
   exclude_dir = ["tmp", "tests", "node_modules", ".git", "vendor"]
   delay = 1000
 

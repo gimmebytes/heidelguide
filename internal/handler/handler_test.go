@@ -11,6 +11,7 @@ import (
 	"testing"
 
 	"github.com/go-chi/chi/v5"
+	"github.com/heidelguide/heidelguide/internal/docs"
 	"github.com/heidelguide/heidelguide/internal/handler"
 	"github.com/heidelguide/heidelguide/internal/i18n"
 	"github.com/heidelguide/heidelguide/internal/store"
@@ -54,7 +55,7 @@ func setupTestHandler(t *testing.T) *handler.Handler {
 	ratingWidget := filepath.Join(templatesDir, "partials", "rating_widget.html")
 
 	templates := make(map[string]*template.Template)
-	pages := []string{"landing.html", "detail.html", "404.html"}
+	pages := []string{"landing.html", "detail.html", "404.html", "docs.html"}
 	for _, page := range pages {
 		pageFile := filepath.Join(templatesDir, page)
 		parseFiles := []string{baseFile, pageFile}
@@ -68,7 +69,12 @@ func setupTestHandler(t *testing.T) *handler.Handler {
 		templates[page] = tmpl
 	}
 
-	return handler.New(s, templates, i18n.Labels())
+	site, err := docs.Load(filepath.Join("..", "..", "docs"))
+	if err != nil {
+		t.Fatalf("failed to load docs: %v", err)
+	}
+
+	return handler.New(s, templates, i18n.Labels(), site)
 }
 
 // withChiURLParam adds a chi URL parameter to the request context.
@@ -102,6 +108,10 @@ func TestLanding_Returns200WithLandmarkContent(t *testing.T) {
 	// Verify the page title is rendered.
 	if !strings.Contains(body, "Heidelguide") {
 		t.Error("expected landing page to contain 'Heidelguide'")
+	}
+	// Verify the navbar links to the docs.
+	if !strings.Contains(body, `href="/docs"`) {
+		t.Error(`expected landing page navbar to contain href="/docs"`)
 	}
 }
 
@@ -261,5 +271,56 @@ func TestSwitchLanguage_RedirectsToRootWhenNoReferer(t *testing.T) {
 	location := rec.Header().Get("Location")
 	if location != "/" {
 		t.Errorf("expected redirect to /, got %q", location)
+	}
+}
+
+func TestDocsPage_Index(t *testing.T) {
+	h := setupTestHandler(t)
+
+	req := httptest.NewRequest(http.MethodGet, "/docs", nil)
+	rec := httptest.NewRecorder()
+
+	h.DocsPage(rec, req)
+
+	if rec.Code != http.StatusOK {
+		t.Fatalf("expected status 200, got %d", rec.Code)
+	}
+	body := rec.Body.String()
+	if !strings.Contains(body, "Heidelguide Documentation") {
+		t.Error("expected docs index to contain 'Heidelguide Documentation'")
+	}
+	if !strings.Contains(body, `aria-label="Documentation"`) {
+		t.Error(`expected docs index to contain the sidebar nav aria-label="Documentation"`)
+	}
+}
+
+func TestDocsPage_NamedPage(t *testing.T) {
+	h := setupTestHandler(t)
+
+	req := httptest.NewRequest(http.MethodGet, "/docs/architecture", nil)
+	req = withChiURLParam(req, "page", "architecture")
+	rec := httptest.NewRecorder()
+
+	h.DocsPage(rec, req)
+
+	if rec.Code != http.StatusOK {
+		t.Fatalf("expected status 200, got %d", rec.Code)
+	}
+	if !strings.Contains(rec.Body.String(), "Architecture") {
+		t.Error("expected docs page to contain 'Architecture'")
+	}
+}
+
+func TestDocsPage_UnknownReturns404(t *testing.T) {
+	h := setupTestHandler(t)
+
+	req := httptest.NewRequest(http.MethodGet, "/docs/nope", nil)
+	req = withChiURLParam(req, "page", "nope")
+	rec := httptest.NewRecorder()
+
+	h.DocsPage(rec, req)
+
+	if rec.Code != http.StatusNotFound {
+		t.Fatalf("expected status 404, got %d", rec.Code)
 	}
 }

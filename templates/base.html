@@ -48,6 +48,7 @@
                 Heidelguide
             </a>
             <div class="flex items-center gap-4">
+                <a href="/docs" class="px-2 py-1 text-sm rounded transition-colors bg-emerald-800 text-stone-300 hover:bg-emerald-700 dark:bg-stone-800 dark:text-stone-300 dark:hover:bg-stone-700">{{.Labels.docs}}</a>
                 <!-- Dark mode toggle -->
                 <button @click="darkMode = !darkMode; localStorage.setItem('theme', darkMode ? 'dark' : 'light'); document.documentElement.classList.toggle('dark', darkMode)"
                         :aria-label="darkMode ? 'Switch to light mode' : 'Switch to dark mode'"

@@ -17,6 +17,7 @@ SCW_CONTAINER_ID ?= $(error SCW_CONTAINER_ID is not set – add it to .envrc)
 HTMX_URL := https://unpkg.com/htmx.org/dist/htmx.min.js
 ALPINE_URL := https://unpkg.com/alpinejs/dist/cdn.min.js
 TAILWIND_URL := https://cdn.tailwindcss.com/3.4.17
+MERMAID_URL := https://cdn.jsdelivr.net/npm/mermaid@11.17.2/dist/mermaid.min.js
 
 ## run: Compile and start the application
 run:
@@ -40,12 +41,13 @@ test:
 lint:
 	golangci-lint run
 
-## deps: Download frontend dependencies (HTMX, Alpine.js, Tailwind CSS)
+## deps: Download frontend dependencies (HTMX, Alpine.js, Tailwind CSS, Mermaid)
 deps:
 	@mkdir -p static/js static/css
 	curl -sL -o static/js/htmx.min.js $(HTMX_URL)
 	curl -sL -o static/js/alpine.min.js $(ALPINE_URL)
 	curl -sL -o static/js/tailwind-cdn.js $(TAILWIND_URL)
+	curl -sL -o static/js/mermaid.min.js $(MERMAID_URL)
 
 ## clean: Remove build artifacts and database
 clean:

@@ -8,6 +8,7 @@ import (
 	"path/filepath"
 
 	"github.com/go-chi/chi/v5"
+	"github.com/heidelguide/heidelguide/internal/docs"
 	"github.com/heidelguide/heidelguide/internal/handler"
 	"github.com/heidelguide/heidelguide/internal/i18n"
 	"github.com/heidelguide/heidelguide/internal/middleware"
@@ -49,7 +50,7 @@ func main() {
 	baseFile := filepath.Join("templates", "base.html")
 	ratingWidget := filepath.Join("templates", "partials", "rating_widget.html")
 
-	pages := []string{"landing.html", "detail.html", "404.html"}
+	pages := []string{"landing.html", "detail.html", "404.html", "docs.html"}
 	for _, page := range pages {
 		pageFile := filepath.Join("templates", page)
 		parseFiles := []string{baseFile, pageFile}
@@ -73,8 +74,15 @@ func main() {
 	}
 	templates["rating_widget.html"] = ratingTmpl
 
+	// Load and render the documentation pages from docs/.
+	site, err := docs.Load("docs")
+	if err != nil {
+		slog.Error("failed to load docs", "error", err)
+		os.Exit(1)
+	}
+
 	// Create handler with dependencies.
-	h := handler.New(s, templates, i18n.Labels())
+	h := handler.New(s, templates, i18n.Labels(), site)
 
 	// Create chi router and register routes.
 	r := chi.NewRouter()

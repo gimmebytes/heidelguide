@@ -4,6 +4,7 @@ import (
 	"html/template"
 	"net/http"
 
+	"github.com/heidelguide/heidelguide/internal/docs"
 	"github.com/heidelguide/heidelguide/internal/model"
 	"github.com/heidelguide/heidelguide/internal/store"
 )
@@ -13,14 +14,16 @@ type Handler struct {
 	Store     *store.Store
 	Templates map[string]*template.Template
 	Labels    map[string]map[string]string // locale -> key -> label
+	Docs      *docs.Site
 }
 
 // New creates a new Handler with the given dependencies.
-func New(s *store.Store, templates map[string]*template.Template, labels map[string]map[string]string) *Handler {
+func New(s *store.Store, templates map[string]*template.Template, labels map[string]map[string]string, site *docs.Site) *Handler {
 	return &Handler{
 		Store:     s,
 		Templates: templates,
 		Labels:    labels,
+		Docs:      site,
 	}
 }
 
@@ -32,6 +35,8 @@ type PageData struct {
 	Landmark  *model.LandmarkView
 	Rating    *store.RatingSummary
 	Ratings   map[int64]*store.RatingSummary
+	Doc       *docs.Page
+	DocNav    []docs.Page
 }
 
 // getLocale reads the "lang" cookie from the request, defaulting to "de".

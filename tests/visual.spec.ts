@@ -74,3 +74,35 @@ test.describe('Detail Page', () => {
     await expect(badge).toHaveCount(0);
   });
 });
+
+test.describe('Docs Page', () => {
+  test('sidebar lists all 8 pages and index title is shown', async ({ page }) => {
+    await page.goto('/docs');
+    await expect(page.locator('nav[aria-label="Documentation"] a')).toHaveCount(8);
+    await expect(page.locator('article h1')).toContainText('Heidelguide Documentation');
+  });
+
+  test('mermaid diagram renders to svg', async ({ page }) => {
+    await page.goto('/docs/data-model');
+    await expect(page.locator('article .mermaid svg').first()).toBeVisible();
+  });
+
+  test('dark mode toggle switches article background', async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'light' });
+    await page.goto('/docs');
+    await page.evaluate(() => localStorage.removeItem('theme'));
+    await page.reload();
+    const article = page.locator('article');
+    await expect(article).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+    await page.locator('button[aria-label="Switch to dark mode"]').click();
+    await expect(page.locator('html')).toHaveClass(/dark/);
+    await expect(article).toHaveCSS('background-color', 'rgb(41, 37, 36)');
+  });
+
+  test('navbar docs link navigates to /docs', async ({ page }) => {
+    await page.goto('/');
+    await page.locator('nav a[href="/docs"]').click();
+    await expect(page).toHaveURL(/\/docs$/);
+    await expect(page.locator('nav[aria-label="Documentation"]')).toBeVisible();
+  });
+});

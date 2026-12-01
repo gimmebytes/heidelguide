@@ -235,6 +235,7 @@ type column struct {
 	notNull   bool
 	dflt      sql.NullString
 	pk        bool
+	rowid     bool   // INTEGER PRIMARY KEY, an alias for the rowid
 	fk        string // "table.col" or ""
 }
 
@@ -304,6 +305,17 @@ func readTable(db *sql.DB, name string) (tableInfo, error) {
 	rows.Close()
 	if err := rows.Err(); err != nil {
 		return t, err
+	}
+	// PRAGMA reports a single INTEGER PRIMARY KEY column as nullable, but it
+	// is an alias for the rowid and can never hold NULL.
+	var pks []int
+	for i, c := range t.columns {
+		if c.pk {
+			pks = append(pks, i)
+		}
+	}
+	if len(pks) == 1 && strings.EqualFold(t.columns[pks[0]].typ, "INTEGER") {
+		t.columns[pks[0]].rowid = true
 	}
 
 	rows, err = db.Query(`SELECT "table", "from", "to" FROM pragma_foreign_key_list(?) ORDER BY id, seq`, name)
@@ -420,6 +432,8 @@ func schemaSection(db *sql.DB) (string, error) {
 			notNull := "no"
 			if c.notNull {
 				notNull = "yes"
+			} else if c.rowid {
+				notNull = "yes (rowid alias)"
 			}
 			dflt := "—"
 			if c.dflt.Valid {

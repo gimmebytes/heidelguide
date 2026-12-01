@@ -261,10 +261,13 @@ func checkSpan(root string, idx *symbolIndex, span string) string {
 		if _, err := os.Stat(filepath.Join(root, filepath.FromSlash(p))); err == nil {
 			return ""
 		}
-		if first, _, ok := strings.Cut(p, "/"); ok && modulePathRe.MatchString(first) {
+		first, _, ok := strings.Cut(p, "/")
+		if ok && modulePathRe.MatchString(first) {
 			return "" // third-party Go import path
 		}
-		if isStdlibPackage(p) {
+		// GOROOT has internal/ and cmd/ trees too, so a stale project path
+		// such as internal/trace must not fall through to the stdlib check.
+		if first != "internal" && first != "cmd" && isStdlibPackage(p) {
 			return ""
 		}
 		return fmt.Sprintf("path `%s` does not exist", span)

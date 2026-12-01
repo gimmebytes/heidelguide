@@ -4,8 +4,8 @@ Heidelguide is a small tourism guide for the city of Heidelberg. It was built li
 
 ## What you can do in the app
 
-- Browse eight Heidelberg landmarks on the start page. The highlighted ones (the castle, the Old Bridge and the Student Prison) come first. Every card shows a coloured category pill and, once someone has rated the landmark, its average star rating.
-- Open a landmark to read its description and history, with the year it was built where one is recorded and, for the castle, the year it was destroyed.
+- Browse Heidelberg's landmarks on the start page, with the highlighted ones first. The current list, including which landmarks are highlighted, is in [Data Model](data-model.md#seeded-landmarks). Every card shows a coloured category pill and, once someone has rated the landmark, its average star rating.
+- Open a landmark to read its description and history, with the year it was built and the year it was destroyed where the database records them.
 - Rate a landmark with one to five stars. There is no account: the browser keeps a random device ID, and each device has one rating per landmark.
 - Switch the interface between German (the default) and English with the DE/EN buttons.
 - Switch between light and dark mode with the moon/sun button. The browser remembers the choice; until you choose, the app follows the operating system setting.

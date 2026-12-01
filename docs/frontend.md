@@ -17,7 +17,7 @@ How the files are parsed and executed is described in [Architecture](architectur
 
 ## JavaScript libraries
 
-All four libraries are downloaded by `make deps` from the URLs in the `Makefile` (listed in [Development](development.md#dependencies)) and committed under `static/js/`, so the app makes no CDN requests at runtime.
+All of these libraries are downloaded by `make deps` from the URLs in the `Makefile` (listed in [Development](development.md#dependencies)) and committed under `static/js/`, so the app makes no CDN requests at runtime.
 
 | File | Loaded by | Used for |
 | --- | --- | --- |
@@ -52,11 +52,10 @@ flowchart TD
     stored -->|"not set"| media{"prefers-color-scheme: dark?"}
     media -->|"yes"| dark
     media -->|"no"| light
+    dark --> initial["On /docs pages only: first Mermaid render reads the class"]
+    light --> initial
     toggle["Click on the toggle button"] --> flip["darkMode = !darkMode, save theme, toggle class dark on html"]
-    flip --> dark
-    flip --> light
-    dark --> observer["On /docs pages only: MutationObserver sees the class change"]
-    light --> observer
+    flip --> observer["On /docs pages only: MutationObserver sees the class change"]
     observer --> rerender["Mermaid diagrams re-rendered with the dark or light theme"]
 ```
 

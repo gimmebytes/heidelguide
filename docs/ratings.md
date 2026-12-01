@@ -12,7 +12,7 @@ The ID only leaves the browser as the `X-Device-ID` header of a rating request. 
 
 `templates/partials/rating_widget.html` renders five star buttons and a text with the average and the number of ratings (or the `no_ratings` label). It combines Alpine.js and HTMX:
 
-- **Alpine.js** holds `hoverScore`, `userScore` (the device's own score from `store.RatingSummary.UserScore`) and `avgScore` (the average, or 0 without ratings). Star *i* is amber if the pointer is on star *i* or a higher one; otherwise if `userScore` is at least *i*; otherwise if there is no own score and `avgScore` is at least *i*. An average of 3.5 therefore lights three stars. Clicking a star sets `userScore` right away.
+- **Alpine.js** holds `hoverScore`, `userScore` (the device's own score from `store.RatingSummary.UserScore`) and `avgScore` (the average, or 0 without ratings). While the pointer is on a star, exactly the stars up to the hovered one are amber, whatever the own score or the average is. While no star is hovered, star *i* is amber if `userScore` is at least *i*, or, if there is no own score, if `avgScore` is at least *i*. An average of 3.5 therefore lights three stars. Clicking a star sets `userScore` right away.
 - **HTMX** attributes on each star send the request: `hx-post` to `/landmarks/{id}/rating`, `hx-vals` with the score, `hx-headers` that reads `device_id` from `localStorage` into the `X-Device-ID` header, and `hx-target="#rating-widget"` with `hx-swap="outerHTML"`, so the response replaces the whole widget.
 
 The star buttons' `aria-label` is German ("N Sterne vergeben") in both languages.

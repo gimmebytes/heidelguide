@@ -82,7 +82,7 @@ Because `heidelberg.db`, `templates/`, `static/` and `docs/` are relative paths,
 
 ## Request flow
 
-The route table lives in `internal/handler/routes.go` and is listed below. Every request passes `middleware.RequestLogger`, which logs method, path, status and duration after the handler returns. Handlers read the locale with `handler.getLocale`, query the store, fill a `handler.PageData` and execute the base.html template of their page.
+The route table lives in `internal/handler/routes.go` and is listed below. Every request passes `middleware.RequestLogger`, which logs method, path, status and duration after the handler returns. The page handlers `handler.Handler.Landing` and `handler.Handler.Detail` read the locale with `handler.getLocale`, query the store, fill a `handler.PageData` and execute the base.html template of their page. `handler.Handler.DocsPage` does the same without a store query, `handler.Handler.SubmitRating` returns only the rating widget (see [Ratings and Device IDs](ratings.md)), and `handler.Handler.SwitchLanguage` only sets a cookie and redirects.
 
 This is the flow for a landmark detail page, `GET /landmarks/{id}`, handled by `handler.Handler.Detail`:
 

@@ -140,7 +140,7 @@ func (s *Store) Close() error { return nil }
 	write("README.md", "# Readme\n")
 	write("docs/page.md", "# Page\n\n"+
 		"Exists: `internal/store/store.go`, `./README.md`, `store.Open`, `store.Store.Close()`, `store.Store.db`, `bin/server`, `/landmarks/{id}`, `.go`, `net/http`, `github.com/yuin/goldmark`, `http.Handler`.\n\n"+
-		"Missing: `internal/nope.go`, `store.Nope` and `store.go`.\n\n"+
+		"Missing: `internal/nope.go`, `store.Nope`, `store.go`, `internal/trace` and `cmd/go`.\n\n"+
 		"Links: [ok](other.md#top), [root](../README.md), [web](https://example.com), [broken](missing.md).\n\n"+
 		"<!-- BEGIN GENERATED: x -->\n`internal/generated-only.go`\n<!-- END GENERATED: x -->\n\n"+
 		"```go\n`internal/in-fence.go`\n```\n")
@@ -153,6 +153,8 @@ func (s *Store) Close() error { return nil }
 		"docs/page.md:5: path `internal/nope.go` does not exist",
 		"docs/page.md:5: symbol `store.Nope` not found in internal/store",
 		"docs/page.md:5: symbol `store.go` not found in internal/store",
+		"docs/page.md:5: path `internal/trace` does not exist",
+		"docs/page.md:5: path `cmd/go` does not exist",
 		"docs/page.md:7: link `missing.md` points to a missing file",
 	}
 	if strings.Join(problems, "\n") != strings.Join(want, "\n") {

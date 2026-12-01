@@ -29,7 +29,7 @@ docker run -p 8080:8080 heidelguide
 
 ## The database in a container
 
-The image contains no `heidelberg.db`. On start the server creates `/app/heidelberg.db` inside the container and seeds it, so every new container starts with the eight landmarks and no ratings. Ratings live in the container's filesystem and are lost when the container is removed. The Makefile configures no volume, and `make deploy` removes the old container on every deploy.
+The image contains no `heidelberg.db`. On start the server creates `/app/heidelberg.db` inside the container and seeds it, so every new container starts with the [seeded landmarks](data-model.md#seeded-landmarks) and no ratings. Ratings live in the container's filesystem and are lost when the container is removed. The Makefile configures no volume, and `make deploy` removes the old container on every deploy.
 
 ## Deploy over SSH: make deploy
 

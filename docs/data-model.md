@@ -15,9 +15,9 @@ The tables declare `FOREIGN KEY` clauses, but SQLite only enforces them on conne
 | Step | Method | Runs |
 | --- | --- | --- |
 | migrate | `store.Store.Migrate` | Every start: executes every statement in `store.migrations` |
-| seed landmarks | `store.Store.Seed` | Only if the `landmarks` table is empty: inserts the eight landmarks with German and English texts in one transaction |
-| seed categories | `store.Store.SeedCategories` | Only if the `categories` table is empty: inserts the four categories with German and English names in one transaction |
-| assign default categories | `store.Store.AssignDefaultCategories` | Every start: sets `category_id` (looked up by slug) and `highlighted` for the landmarks with IDs 1 to 8 |
+| seed landmarks | `store.Store.Seed` | Only if the `landmarks` table is empty: inserts the landmarks from `store.seedData` with German and English texts in one transaction (listed under [Seeded landmarks](#seeded-landmarks)) |
+| seed categories | `store.Store.SeedCategories` | Only if the `categories` table is empty: inserts the categories with German and English names in one transaction (listed under [Seeded categories](#seeded-categories)) |
+| assign default categories | `store.Store.AssignDefaultCategories` | Every start: sets `category_id` (looked up by slug) and `highlighted` for every landmark ID in its assignment list |
 
 There is no schema version table. The `CREATE TABLE IF NOT EXISTS` statements do nothing for tables that already exist. SQLite has no `ADD COLUMN IF NOT EXISTS`, so on an existing database the two `ALTER TABLE landmarks ADD COLUMN` statements fail with "duplicate column name", and `store.isDuplicateColumnError` lets `store.Store.Migrate` skip that error. Two consequences follow:
 
@@ -108,7 +108,7 @@ erDiagram
 
 | Column | Type | Not null | Default | Key |
 | --- | --- | --- | --- | --- |
-| `id` | INTEGER | no | — | PK |
+| `id` | INTEGER | yes (rowid alias) | — | PK |
 | `slug` | TEXT | yes | — | — |
 | `color` | TEXT | yes | — | — |
 
@@ -118,7 +118,7 @@ Unique: `slug`
 
 | Column | Type | Not null | Default | Key |
 | --- | --- | --- | --- | --- |
-| `id` | INTEGER | no | — | PK |
+| `id` | INTEGER | yes (rowid alias) | — | PK |
 | `category_id` | INTEGER | yes | — | FK → `categories.id` |
 | `locale` | TEXT | yes | — | — |
 | `name` | TEXT | yes | — | — |
@@ -129,7 +129,7 @@ Unique: `category_id, locale`
 
 | Column | Type | Not null | Default | Key |
 | --- | --- | --- | --- | --- |
-| `id` | INTEGER | no | — | PK |
+| `id` | INTEGER | yes (rowid alias) | — | PK |
 | `landmark_id` | INTEGER | yes | — | FK → `landmarks.id` |
 | `locale` | TEXT | yes | — | — |
 | `name` | TEXT | yes | — | — |
@@ -142,7 +142,7 @@ Unique: `landmark_id, locale`
 
 | Column | Type | Not null | Default | Key |
 | --- | --- | --- | --- | --- |
-| `id` | INTEGER | no | — | PK |
+| `id` | INTEGER | yes (rowid alias) | — | PK |
 | `latitude` | REAL | yes | — | — |
 | `longitude` | REAL | yes | — | — |
 | `image_filename` | TEXT | yes | — | — |
@@ -155,7 +155,7 @@ Unique: `landmark_id, locale`
 
 | Column | Type | Not null | Default | Key |
 | --- | --- | --- | --- | --- |
-| `id` | INTEGER | no | — | PK |
+| `id` | INTEGER | yes (rowid alias) | — | PK |
 | `landmark_id` | INTEGER | yes | — | FK → `landmarks.id` |
 | `device_id` | TEXT | yes | — | — |
 | `score` | INTEGER | yes | — | — |
